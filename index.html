@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Love Journey - Happy Anniversary!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <!-- React and ReactDOM UMD -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+      crossorigin
+    ></script>
+    <!-- Babel for JSX compilation -->
+    <script
+      src="https://unpkg.com/@babel/standalone/babel.min.js"
+      crossorigin
+    ></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              cursive: ['"Dancing Script"', "cursive"],
+              serif: ['"Playfair Display"', "serif"],
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+            colors: {
+              rose: {
+                50: "#fff1f2",
+                100: "#ffe4e6",
+                200: "#fecdd3",
+                300: "#fda4af",
+                400: "#fb7185",
+                500: "#f43f5e",
+                600: "#e11d48",
+                700: "#be123c",
+              },
+            },
+            animation: {
+              "float-slow": "float 8s ease-in-out infinite",
+              "heart-pulse": "heartBeat 1.5s ease-in-out infinite",
+              "fade-in-up": "fadeInUp 0.8s ease-out forwards",
+              "spin-slow": "spin 12s linear infinite",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
+                "50%": { transform: "translateY(-20px) rotate(5deg)" },
+              },
+              heartBeat: {
+                "0%, 100%": { transform: "scale(1)" },
+                "14%": { transform: "scale(1.15)" },
+                "28%": { transform: "scale(1)" },
+                "42%": { transform: "scale(1.15)" },
+                "70%": { transform: "scale(1)" },
+              },
+              fadeInUp: {
+                "0%": { opacity: "0", transform: "translateY(20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style type="text/css">
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background-color: #fff1f2;
+        overflow-x: hidden;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #fff1f2;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #fbcfe8;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #f472b6;
+      }
+      /* Custom envelope styles */
+      .envelope-wrapper {
+        perspective: 1000px;
+      }
+      .envelope {
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      /* Floating Heart Elements */
+      .floating-bg-heart {
+        position: absolute;
+        color: rgba(244, 63, 94, 0.15);
+        pointer-events: none;
+        z-index: 0;
+        animation: floatUp 10s linear infinite;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(100vh) scale(0.5) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.8;
+        }
+        90% {
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-10vh) scale(1.2) rotate(360deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased text-gray-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // Custom Hook to generate floating hearts background
+      function useFloatingHearts(count = 20) {
+        const [hearts, setHearts] = useState([]);
+
+        useEffect(() => {
+          const heartArray = Array.from({ length: count }).map((_, i) => ({
+            id: i,
+            left: `${Math.random() * 100}%`,
+            size: `${Math.random() * 20 + 10}px`,
+            delay: `${Math.random() * 8}s`,
+            duration: `${Math.random() * 12 + 8}s`,
+            icon: ["fa-heart", "fa-heart", "fa-heart-pulse"][
+              Math.floor(Math.random() * 3)
+            ],
+          }));
+          setHearts(heartArray);
+        }, [count]);
+
+        return hearts;
+      }
+
+      function App() {
+        // Default couple settings: customize your name and start date bosa!
+        const [partnerName, setPartnerName] = useState("Kisara");
+        const [userName, setUserName] = useState("Saveen");
+        // Set your start date here: YYYY-MM-DD
+        const [startDate, setStartDate] = useState("2026-04-22");
+
+        const [settingsOpen, setSettingsOpen] = useState(false);
+        const [envelopeOpen, setEnvelopeOpen] = useState(false);
+        const [currentSlide, setCurrentSlide] = useState(0);
+        const [isPlaying, setIsPlaying] = useState(false);
+
+        // Time counters
+        const [timeLeft, setTimeLeft] = useState({
+          days: 0,
+          hours: 0,
+          minutes: 0,
+          seconds: 0,
+        });
+
+        const bgHearts = useFloatingHearts(18);
+
+        // Images loaded from the local img directory
+        const memories = [
+          {
+            url: "./img/0B8B575A-DC29-4A93-A189-AC75E31E250E.jpeg",
+            title: "Special Days Outdoors",
+            description:
+              "Hama thapparayakama mathakada oya thurulu wela kiyapu katha?",
+          },
+          {
+            url: "./img/3F1BB849-EEA4-4005-9196-7C5E8934A728.jpeg",
+            title: "Our Quiet Evenings",
+            description:
+              "Me lowe thiyena lassanama thaggak thama oyage unuhuma bosa.",
+          },
+          {
+            url: "./img/6720CB48-6B99-44DE-8F04-678DB55DD8AF.jpeg",
+            title: "The Heartbeat We Share",
+            description:
+              "Jeewithe lassanama mathaka serama oyath ekka thama mama liwwe.",
+          },
+          {
+            url: "./img/6BB04C88-E73D-4012-8BBC-D45C2B4CDC9A.jpeg",
+            title: "Cozy Endless Moments",
+            description:
+              "Unuhum thapparayakata kiyana tharam pem katha hitha thiyenawa mage.",
+          },
+          {
+            url: "./img/771DC32D-0248-481B-B1A7-2A3F126B0AA4.jpeg",
+            title: "Endless Smiles",
+            description:
+              "Oya hina weddi mage loka ma lassanai.",
+          },
+          {
+            url: "./img/79DD7715-27DB-42B0-874B-8FC49DE08886.jpeg",
+            title: "Hand in Hand",
+            description:
+              "Api ekata liyana lassanama adare katha.",
+          },
+          {
+            url: "./img/9AED8FA3-E71E-42B1-B5FA-8AAE63C74884.jpeg",
+            title: "Magical Times",
+            description:
+              "Hama dawasakma aluth mathakayak wage oyath ekka.",
+          },
+          {
+            url: "./img/CA498F2B-146C-4531-B4DE-E3962EEA2306.jpeg",
+            title: "My Favorite Hello",
+            description:
+              "Mage jeewitheta awa lassanama dawasa.",
+          },
+          {
+            url: "./img/D5B13CBB-BF7A-469C-A1E9-D26CEF9EFDF8.jpeg",
+            title: "Together Forever",
+            description:
+              "Anagathayata mawa thurulu kara gaththa dawasa.",
+          },
+          {
+            url: "./img/FE613DC4-3644-4D11-93EC-06B1408C3C48.jpeg",
+            title: "Beautiful Journey",
+            description:
+              "Me lowe thiyena lassanama aadare.",
+          },
+        ];
+
+        // Counter logic execution
+        useEffect(() => {
+          const calculateTime = () => {
+            const start = new Date(`${startDate}T00:00:00`);
+            const now = new Date();
+            const difference = now - start;
+
+            if (difference < 0) {
+              setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+              return;
+            }
+
+            const msPerSecond = 1000;
+            const msPerMinute = 60 * 1000;
+            const msPerHour = 60 * 60 * 1000;
+            const msPerDay = 24 * 60 * 60 * 1000;
+
+            const days = Math.floor(difference / msPerDay);
+            const hours = Math.floor((difference % msPerDay) / msPerHour);
+            const minutes = Math.floor((difference % msPerHour) / msPerMinute);
+            const seconds = Math.floor(
+              (difference % msPerMinute) / msPerSecond,
+            );
+
+            setTimeLeft({ days, hours, minutes, seconds });
+          };
+
+          calculateTime();
+          const timer = setInterval(calculateTime, 1000);
+          return () => clearInterval(timer);
+        }, [startDate]);
+
+        const nextSlide = () => {
+          setCurrentSlide((prev) => (prev + 1) % memories.length);
+        };
+
+        const prevSlide = () => {
+          setCurrentSlide(
+            (prev) => (prev - 1 + memories.length) % memories.length,
+          );
+        };
+
+        const formatAnniversaryDate = () => {
+          const date = new Date(startDate);
+          return date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+        };
+
+        return (
+          <div class="relative min-h-screen bg-rose-50 overflow-hidden selection:bg-rose-200">
+            {/* Background Music Player */}
+            <div 
+              className="fixed bottom-4 md:bottom-6 left-4 md:left-6 z-40 bg-white/80 backdrop-blur-md px-3 md:px-4 py-2 rounded-full border border-rose-200 shadow-md flex items-center gap-2 md:gap-3 cursor-pointer hover:bg-white transition-colors"
+              onClick={() => setIsPlaying(!isPlaying)}
+            >
+              <span className={`w-2.5 h-2.5 rounded-full ${isPlaying ? 'bg-rose-500 animate-ping' : 'bg-rose-300'}`}></span>
+              <p className="text-xs font-semibold text-rose-600 tracking-wider">
+                <i className="fa-solid fa-music mr-1.5"></i> {isPlaying ? "Playing Music..." : "Click to Play Music"}
+              </p>
+            </div>
+
+            {isPlaying && (
+              <div className="hidden">
+                <audio 
+                  src="./img/nohadan-priyawe-dilu-beats.mp3" 
+                  autoPlay 
+                  loop 
+                />
+              </div>
+            )}
+
+            {/* Floating Hearts Background Components */}
+            {bgHearts.map((heart) => (
+              <i
+                key={heart.id}
+                className={`fa-solid ${heart.icon} floating-bg-heart`}
+                style={{
+                  left: heart.left,
+                  fontSize: heart.size,
+                  animationDelay: heart.delay,
+                  animationDuration: heart.duration,
+                }}
+              />
+            ))}
+
+            {/* Dynamic Configuration Panel for Customizing names/dates */}
+            <div
+              className={`fixed top-4 md:top-6 right-4 md:right-6 z-50 transition-all duration-300 ${settingsOpen ? "w-[90vw] max-w-[320px]" : "w-12"}`}
+            >
+              <div className="bg-white/95 backdrop-blur-md p-4 rounded-3xl shadow-xl border border-rose-100 relative overflow-hidden transition-all duration-500">
+                <button
+                  onClick={() => setSettingsOpen(!settingsOpen)}
+                  className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors"
+                >
+                  <i
+                    className={`fa-solid fa-gear ${settingsOpen ? "animate-spin-slow" : ""}`}
+                  ></i>
+                </button>
+
+                {settingsOpen ? (
+                  <div className="mt-8 animate-fade-in-up space-y-4 text-sm text-gray-700">
+                    <h4 className="font-bold text-rose-700 text-base mb-2">
+                      <i className="fa-solid fa-wand-magic-sparkles mr-1.5"></i>
+                      Customize Details
+                    </h4>
+                    <div>
+                      <label className="block text-xs font-semibold text-rose-500 uppercase tracking-wider mb-1">
+                        Your Name
+                      </label>
+                      <input
+                        type="text"
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white text-gray-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-rose-500 uppercase tracking-wider mb-1">
+                        Her Name
+                      </label>
+                      <input
+                        type="text"
+                        value={partnerName}
+                        onChange={(e) => setPartnerName(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white text-gray-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-rose-500 uppercase tracking-wider mb-1">
+                        Anniversary Date
+                      </label>
+                      <input
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white text-gray-800"
+                      />
+                    </div>
+                    <p className="text-[10px] text-gray-400 italic">
+                      These details will instantly update on the page!
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* HERO SECTION */}
+            <header className="relative min-h-screen flex flex-col justify-center items-center text-center px-4 pt-16 pb-24 z-10">
+              <div className="max-w-4xl mx-auto space-y-6">
+                <span className="inline-flex items-center gap-2 bg-rose-100/80 backdrop-blur-sm px-4 py-1.5 rounded-full text-rose-600 font-semibold tracking-wider text-sm border border-rose-200/50 animate-bounce">
+                  <i className="fa-solid fa-sparkles"></i> Happy Anniversary{" "}
+                  <i className="fa-solid fa-heart animate-pulse"></i>
+                </span>
+
+                <h1 className="font-serif text-4xl sm:text-5xl md:text-8xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-rose-600 to-pink-500 drop-shadow-sm leading-tight md:leading-none flex flex-wrap justify-center items-center gap-2">
+                  <span>{userName}</span>
+                  <span className="font-cursive text-rose-400 text-5xl sm:text-6xl md:text-9xl align-middle mx-1">
+                    &
+                  </span>
+                  <span>{partnerName}</span>
+                </h1>
+
+                <p className="font-cursive text-3xl md:text-5xl text-rose-500/90 italic">
+                  "Our love story is my favorite of all."
+                </p>
+
+                <p className="max-w-xl mx-auto text-sm md:text-base text-gray-500 font-medium tracking-wide">
+                  Every second spent with you feels like a beautiful dream I never want to wake up from. 
+                  This is our story, the most beautiful chapter of my life...
+                </p>
+
+                <div className="pt-8">
+                  <a
+                    href="#counter"
+                    className="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-3.5 px-8 rounded-full shadow-lg hover:shadow-rose-300/50 transition-all duration-300 transform hover:-translate-y-1 inline-flex items-center gap-2"
+                  >
+                    Our Love Clock <i className="fa-solid fa-chevron-down"></i>
+                  </a>
+                </div>
+              </div>
+
+              {/* Scrolling Indicator */}
+              <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <i className="fa-solid fa-angles-down text-rose-400 text-xl"></i>
+              </div>
+            </header>
+
+            {/* LIVE RELATIONSHIP COUNTER SECTION */}
+            <section
+              id="counter"
+              className="relative py-28 px-4 bg-gradient-to-b from-rose-50/20 via-white/80 to-rose-100/30"
+            >
+              <div className="max-w-5xl mx-auto text-center relative z-10">
+                <div className="inline-flex items-center justify-center p-3 rounded-full bg-rose-100 border border-rose-200 text-rose-500 mb-6">
+                  <i className="fa-solid fa-heart-pulse text-3xl animate-heart-pulse"></i>
+                </div>
+
+                <h2 className="font-serif text-3xl md:text-5xl font-bold text-rose-800 tracking-tight">
+                  Since {formatAnniversaryDate()}
+                </h2>
+                <p className="text-gray-500 font-medium tracking-wide mt-2 mb-16">
+                  From the day you accepted me into your heart, every moment has been a beautiful journey. 
+                  Holding your hand is my favorite place to be.
+                </p>
+
+                {/* Counter Board */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 max-w-4xl mx-auto">
+                  <div className="bg-white/90 p-6 rounded-3xl shadow-xl hover:shadow-2xl border border-rose-100/80 transition-all duration-300 transform hover:-translate-y-1">
+                    <span className="block text-4xl md:text-6xl font-black text-rose-500 tracking-tight">
+                      {timeLeft.days}
+                    </span>
+                    <span className="block text-xs uppercase font-bold text-gray-400 tracking-widest mt-2">
+                      Days
+                    </span>
+                  </div>
+                  <div className="bg-white/90 p-6 rounded-3xl shadow-xl hover:shadow-2xl border border-rose-100/80 transition-all duration-300 transform hover:-translate-y-1">
+                    <span className="block text-4xl md:text-6xl font-black text-rose-500 tracking-tight">
+                      {String(timeLeft.hours).padStart(2, "0")}
+                    </span>
+                    <span className="block text-xs uppercase font-bold text-gray-400 tracking-widest mt-2">
+                      Hours
+                    </span>
+                  </div>
+                  <div className="bg-white/90 p-6 rounded-3xl shadow-xl hover:shadow-2xl border border-rose-100/80 transition-all duration-300 transform hover:-translate-y-1">
+                    <span className="block text-4xl md:text-6xl font-black text-rose-500 tracking-tight">
+                      {String(timeLeft.minutes).padStart(2, "0")}
+                    </span>
+                    <span className="block text-xs uppercase font-bold text-gray-400 tracking-widest mt-2">
+                      Minutes
+                    </span>
+                  </div>
+                  <div className="bg-white/90 p-6 rounded-3xl shadow-xl hover:shadow-2xl border border-rose-100/80 transition-all duration-300 transform hover:-translate-y-1">
+                    <span className="block text-4xl md:text-6xl font-black text-rose-500 tracking-tight">
+                      {String(timeLeft.seconds).padStart(2, "0")}
+                    </span>
+                    <span className="block text-xs uppercase font-bold text-gray-400 tracking-widest mt-2">
+                      Seconds
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* PHOTO GALLERY SECTION */}
+            <section className="py-24 px-4 bg-white">
+              <div className="max-w-6xl mx-auto">
+                <div className="text-center mb-16">
+                  <span className="text-rose-500 font-semibold tracking-wider text-xs uppercase">
+                    Sweet Moments
+                  </span>
+                  <h2 className="font-serif text-3xl md:text-5xl font-bold text-rose-800 tracking-tight mt-1">
+                    Our Memory Lane
+                  </h2>
+                  <p className="text-gray-500 max-w-md mx-auto mt-2">
+                    Here are some of the most precious visual snapshots of our beautiful journey together.
+                  </p>
+                </div>
+
+                {/* Carousel Container */}
+                <div className="relative max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-rose-50/50 bg-stone-900 transition-all duration-700">
+                  <div className="relative overflow-hidden w-full">
+                    {memories.map((slide, index) => (
+                      <div
+                        key={index}
+                        className={`w-full transition-opacity duration-1000 ease-in-out ${index === currentSlide ? "relative opacity-100 z-10" : "absolute top-0 left-0 opacity-0 z-0 pointer-events-none"}`}
+                      >
+                        <img
+                          src={slide.url}
+                          alt={slide.title}
+                          className="w-full h-auto max-h-[75vh] object-contain"
+                        />
+                        {/* Gradient Overlay */}
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-6 md:p-12 text-white flex flex-col justify-end">
+                          <h3 className="font-serif text-xl md:text-3xl font-bold mb-2">
+                            {slide.title}
+                          </h3>
+                          <p className="text-sm md:text-base text-gray-200 font-light">
+                            {slide.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Slider Navigation Arrows */}
+                  <button
+                    onClick={prevSlide}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 md:w-12 h-10 md:h-12 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md hover:bg-white/40 text-white transition-colors"
+                  >
+                    <i className="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button
+                    onClick={nextSlide}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 md:w-12 h-10 md:h-12 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md hover:bg-white/40 text-white transition-colors"
+                  >
+                    <i className="fa-solid fa-chevron-right"></i>
+                  </button>
+
+                  {/* Slider Dots indicator */}
+                  <div className="absolute top-4 right-4 z-20 flex gap-2">
+                    {memories.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentSlide(index)}
+                        className={`w-2 h-2 rounded-full transition-all ${index === currentSlide ? "bg-rose-500 w-6" : "bg-white/50"}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* OUR STORY TIMELINE */}
+            <section className="py-24 px-4 bg-rose-50/40 relative">
+              <div className="max-w-4xl mx-auto">
+                <div className="text-center mb-20">
+                  <span className="text-rose-500 font-semibold tracking-wider text-xs uppercase">
+                    How It Started
+                  </span>
+                  <h2 className="font-serif text-3xl md:text-5xl font-bold text-rose-800 tracking-tight mt-1">
+                    Our Beautiful Milestones
+                  </h2>
+                  <p className="text-gray-500 max-w-sm mx-auto mt-2">
+                    Let's take a walk down memory lane and look back at the beautiful chapters of our love story.
+                  </p>
+                </div>
+
+                {/* Vertical Timeline Tree */}
+                <div className="relative border-l-2 border-rose-200/80 ml-4 md:ml-32 space-y-16">
+                  {/* Milestone 1 */}
+                  <div className="relative pl-8 md:pl-12">
+                    <div className="absolute -left-3.5 top-0 w-7 h-7 rounded-full bg-white border-4 border-rose-400 flex items-center justify-center shadow">
+                      <i className="fa-solid fa-comments text-[10px] text-rose-500"></i>
+                    </div>
+                    <span className="inline-block text-xs font-bold text-rose-500 uppercase tracking-widest bg-rose-100 px-3 py-1 rounded-full mb-3">
+                      Chapter 1 - First Text
+                    </span>
+                    <h3 className="font-serif text-xl font-bold text-gray-800">
+                      The Spark of Conversations
+                    </h3>
+                    <p className="text-gray-500 mt-2 max-w-xl">
+                      From our very first conversation, I knew there was something incredibly special about you. 
+                      Your sweet replies brought the brightest smiles to my face, and I couldn't stop thinking about you.
+                    </p>
+                  </div>
+
+                  {/* Milestone 2 */}
+                  <div className="relative pl-8 md:pl-12">
+                    <div className="absolute -left-3.5 top-0 w-7 h-7 rounded-full bg-white border-4 border-rose-400 flex items-center justify-center shadow">
+                      <i className="fa-solid fa-mug-hot text-[10px] text-rose-500"></i>
+                    </div>
+                    <span className="inline-block text-xs font-bold text-rose-500 uppercase tracking-widest bg-rose-100 px-3 py-1 rounded-full mb-3">
+                      Chapter 2 - First Date
+                    </span>
+                    <h3 className="font-serif text-xl font-bold text-gray-800">
+                      Our Eyes Met
+                    </h3>
+                    <p className="text-gray-500 mt-2 max-w-xl">
+                      The moment our eyes met, time stood still. Seeing your beautiful smile in person 
+                      made my heart skip a beat. Being with you felt like finally coming home.
+                    </p>
+                  </div>
+
+                  {/* Milestone 3 */}
+                  <div className="relative pl-8 md:pl-12">
+                    <div className="absolute -left-3.5 top-0 w-7 h-7 rounded-full bg-white border-4 border-rose-400 flex items-center justify-center shadow">
+                      <i className="fa-solid fa-envelope-open-text text-[10px] text-rose-500"></i>
+                    </div>
+                    <span className="inline-block text-xs font-bold text-rose-500 uppercase tracking-widest bg-rose-100 px-3 py-1 rounded-full mb-3">
+                      Chapter 3 - Saying 'Yes'
+                    </span>
+                    <h3 className="font-serif text-xl font-bold text-gray-800">
+                      The Promising Promise
+                    </h3>
+                    <p className="text-gray-500 mt-2 max-w-xl">
+                      The day we promised our futures to each other. You became my whole world, 
+                      and I knew without a doubt that I wanted to hold you close for the rest of my life.
+                    </p>
+                  </div>
+
+                  {/* Milestone 4 */}
+                  <div className="relative pl-8 md:pl-12">
+                    <div className="absolute -left-3.5 top-0 w-7 h-7 rounded-full bg-white border-4 border-rose-400 flex items-center justify-center shadow">
+                      <i className="fa-solid fa-infinity text-[10px] text-rose-500"></i>
+                    </div>
+                    <span className="inline-block text-xs font-bold text-rose-500 uppercase tracking-widest bg-rose-100 px-3 py-1 rounded-full mb-3">
+                      Today & Beyond
+                    </span>
+                    <h3 className="font-serif text-xl font-bold text-gray-800">
+                      To the Infinite and Back
+                    </h3>
+                    <p className="text-gray-500 mt-2 max-w-xl">
+                      I want to love you endlessly, making every second count. 
+                      Here's to a lifetime of creating beautiful memories together, my love.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* INTERACTIVE LOVE ENVELOPE (LOVE LETTER) */}
+            <section className="py-24 px-4 bg-white relative">
+              <div className="max-w-xl mx-auto text-center">
+                <div className="mb-12">
+                  <span className="text-rose-500 font-semibold tracking-wider text-xs uppercase">
+                    A Secret Letter
+                  </span>
+                  <h2 className="font-serif text-3xl md:text-5xl font-bold text-rose-800 tracking-tight mt-1">
+                    Written From My Heart
+                  </h2>
+                  <p className="text-gray-500 mt-2">
+                    A letter written from the very bottom of my heart, just for you. 
+                    Click the envelope to reveal my deepest feelings.
+                  </p>
+                </div>
+
+                {/* Love Letter Box Envelope */}
+                <div
+                  className="envelope-wrapper relative cursor-pointer flex flex-col items-center justify-center py-10"
+                  onClick={() => setEnvelopeOpen(!envelopeOpen)}
+                >
+                  <div
+                    className={`relative transition-all duration-700 transform ${envelopeOpen ? "translate-y-8" : ""}`}
+                  >
+                    {/* Cute Envelope Body styling */}
+                    <div
+                      className={`w-[85vw] max-w-[320px] h-48 md:h-52 bg-rose-200 border border-rose-300 rounded-2xl shadow-xl flex items-center justify-center relative transition-all duration-500 ${envelopeOpen ? "bg-rose-100 shadow-sm" : ""}`}
+                    >
+                      {/* Golden Heart Seal lock */}
+                      {!envelopeOpen ? (
+                        <div className="absolute z-30 flex flex-col items-center gap-1 bg-white/90 px-4 py-2 rounded-full border border-rose-300 shadow animate-bounce">
+                          <i className="fa-solid fa-heart text-rose-500 text-xl"></i>
+                          <span className="text-[10px] font-black uppercase text-rose-600 tracking-widest">
+                            Click to Open
+                          </span>
+                        </div>
+                      ) : null}
+
+                      {/* Envelope Flap Back Area */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-rose-300 to-rose-400 opacity-20 rounded-2xl z-0"></div>
+                    </div>
+
+                    {/* Paper Letter inside sliding up */}
+                    <div
+                      className={`absolute bottom-4 left-4 right-4 bg-white p-4 md:p-6 rounded-xl border border-rose-200 shadow-inner z-20 transition-all duration-700 ease-in-out transform ${envelopeOpen ? "-translate-y-44 md:-translate-y-48 opacity-100 scale-105" : "translate-y-0 opacity-0 pointer-events-none"}`}
+                    >
+                      <div className="font-cursive text-2xl text-rose-600 border-b border-rose-100 pb-2 mb-3">
+                        Dear {partnerName},
+                      </div>
+                      <p className="font-serif text-xs leading-relaxed text-gray-600 text-left space-y-2">
+                        Meeting you was the most beautiful gift life has ever given me. My heart is filled 
+                        with so much love for you, and words could never fully explain how much you mean to me. 
+                        Having you by my side has completely changed my world into something magical. 
+                        I love you more and more with every passing second... ❤️
+                      </p>
+                      <div className="mt-4 font-cursive text-right text-rose-500 text-lg">
+                        Your Loving, {userName}
+                      </div>
+                    </div>
+                  </div>
+
+                  {envelopeOpen ? (
+                    <button
+                      className="mt-6 bg-rose-100 hover:bg-rose-200 text-rose-600 border border-rose-300 font-bold py-2 px-5 rounded-full text-xs tracking-wider uppercase transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEnvelopeOpen(false);
+                      }}
+                    >
+                      <i className="fa-solid fa-envelope mr-1.5"></i> Close
+                      Envelope
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
+            {/* ROMANTIC FOOTER */}
+            <footer className="bg-rose-100/50 py-16 px-4 text-center border-t border-rose-200/50">
+              <div className="max-w-4xl mx-auto space-y-4">
+                <div className="text-rose-500 text-2xl animate-pulse">
+                  <i className="fa-solid fa-heart"></i>
+                </div>
+                <h2 className="font-cursive text-4xl text-rose-700">
+                  Together Forever
+                </h2>
+                <p className="text-xs uppercase tracking-widest text-gray-400 font-semibold">
+                  Handcrafted with love for {partnerName} by {userName} &copy;
+                  2026
+                </p>
+              </div>
+            </footer>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
